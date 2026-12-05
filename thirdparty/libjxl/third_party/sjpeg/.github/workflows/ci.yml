@@ -1,0 +1,78 @@
+name: Build
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y libpng-dev libjpeg-dev
+      - run: cmake .
+      - run: cmake --build .
+      - run: ctest --output-on-failure
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: cmake .
+      - run: cmake --build .
+      - run: ctest --output-on-failure
+
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y libpng-dev libjpeg-dev freeglut3-dev
+      - run: make -j4 HAVE_AVX2=1
+      - run: make test
+
+  cmake-options:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        opts:
+          - '-DSJPEG_HAVE_AVX2=ON'
+          - '-DSJPEG_ENABLE_MULTITHREADING=OFF'
+          - '-DSJPEG_ENABLE_PROGRESSIVE=OFF'
+          - '-DSJPEG_ENABLE_PROGRESSIVE=OFF -DSJPEG_ENABLE_MULTITHREADING=OFF'
+          - '-DSJPEG_ENABLE_SIMD=OFF'
+          - >-
+            -DSJPEG_ENABLE_RISKINESS=OFF -DSJPEG_ENABLE_SHARP_YUV=OFF
+            -DSJPEG_ENABLE_SEARCH=OFF -DSJPEG_ENABLE_ADAPTIVE_QUANT=OFF
+            -DSJPEG_ENABLE_METADATA=OFF -DSJPEG_ENABLE_C_FALLBACK=OFF
+          - >-
+            -DSJPEG_ENABLE_RISKINESS=OFF -DSJPEG_ENABLE_SHARP_YUV=OFF
+            -DSJPEG_ENABLE_SEARCH=OFF -DSJPEG_ENABLE_ADAPTIVE_QUANT=OFF
+            -DSJPEG_ENABLE_METADATA=OFF -DSJPEG_ENABLE_C_FALLBACK=OFF
+            -DSJPEG_ENABLE_PROGRESSIVE=OFF -DSJPEG_ENABLE_MULTITHREADING=OFF
+          - '-DCMAKE_CXX_FLAGS=-fno-exceptions -DSJPEG_HAVE_AVX2=ON'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y libpng-dev libjpeg-dev
+      - run: cmake -B build ${{ matrix.opts }}
+      - run: cmake --build build -j4
+      - run: ctest --test-dir build --output-on-failure
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: mkdir build && cd build
+      - run: cmake .. -DCMAKE_TOOLCHAIN_FILE=../cmake/android.cmake -DSJPEG_ANDROID_NDK_PATH=$ANDROID_NDK_LATEST_HOME
+        working-directory: build
+      - run: cmake --build .
+        working-directory: build
