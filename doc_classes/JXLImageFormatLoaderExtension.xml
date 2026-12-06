@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="JXLImageFormatLoaderExtension" inherits="ImageFormatLoaderExtension" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Image format loader that adds support for loading JPEG XL files.
+	</brief_description>
+	<description>
+		An [ImageFormatLoaderExtension] that decodes JPEG XL ([code].jxl[/code]) files using libjxl. The extension registers an instance of this class with the engine automatically when it is loaded, so [code].jxl[/code] files can be imported and loaded like any other image, for example with [method Image.load_from_file] or [method @GDScript.load].
+		Images are always decoded to [constant Image.FORMAT_RGBA8]. For animated files, only the first frame is loaded. The [code]scale[/code] and loader flags passed by the engine are currently ignored.
+		You normally do not need to create or use this class yourself.
+	</description>
+	<tutorials>
+	</tutorials>
+</class>

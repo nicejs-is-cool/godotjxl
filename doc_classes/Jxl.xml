@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<class name="Jxl" inherits="RefCounted" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/godotengine/godot/master/doc/class.xsd">
+	<brief_description>
+		Encodes [Image]s to the JPEG XL format.
+	</brief_description>
+	<description>
+		Provides static functions to encode an [Image] into JPEG XL ([code].jxl[/code]) data, either losslessly or lossily, using libjxl.
+		The returned [PackedByteArray] contains a complete [code].jxl[/code] file and can be saved with [method FileAccess.store_buffer].
+		Supported formats are [constant Image.FORMAT_L8], [constant Image.FORMAT_LA8], [constant Image.FORMAT_RGB8] and [constant Image.FORMAT_RGBA8]. Images in any other format are converted to [constant Image.FORMAT_RGBA8] before encoding, and compressed images are decompressed first. The image passed in is never modified.
+		[codeblock]
+		var img := Image.load_from_file("res://icon.svg")
+		var data := Jxl.encode_lossy(img, 85.0)
+		var file := FileAccess.open("user://icon.jxl", FileAccess.WRITE)
+		file.store_buffer(data)
+		[/codeblock]
+	</description>
+	<tutorials>
+	</tutorials>
+	<methods>
+		<method name="encode_lossless" qualifiers="static">
+			<return type="PackedByteArray" />
+			<param index="0" name="image" type="Image" />
+			<param index="1" name="effort" type="int" default="7" />
+			<description>
+				Encodes [param image] losslessly and returns the resulting [code].jxl[/code] data. Decoding the result gives back exactly the same pixels.
+				[param effort] ranges from [code]1[/code] (fastest) to [code]10[/code] (smallest output). Higher values take significantly longer.
+				Returns an empty [PackedByteArray] and prints an error if [param image] is [code]null[/code] or empty, if [param effort] is out of range, or if encoding fails.
+			</description>
+		</method>
+		<method name="encode_lossy" qualifiers="static">
+			<return type="PackedByteArray" />
+			<param index="0" name="image" type="Image" />
+			<param index="1" name="quality" type="float" default="90.0" />
+			<param index="2" name="effort" type="int" default="7" />
+			<description>
+				Encodes [param image] lossily and returns the resulting [code].jxl[/code] data.
+				[param quality] ranges from [code]0.0[/code] (worst, smallest output) to [code]100.0[/code] (best). The scale matches the [code]-q[/code] option of libjxl's [code]cjxl[/code] tool; values around [code]90[/code] are visually close to the original.
+				[param effort] ranges from [code]1[/code] (fastest) to [code]10[/code] (smallest output). Higher values take significantly longer.
+				Returns an empty [PackedByteArray] and prints an error if [param image] is [code]null[/code] or empty, if [param quality] or [param effort] is out of range, or if encoding fails.
+			</description>
+		</method>
+	</methods>
+</class>
