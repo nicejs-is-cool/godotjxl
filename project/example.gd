@@ -5,7 +5,7 @@ extends Node
 func _ready() -> void:
 	var img = texture.get_image()
 	img.save_png("res://out.png")
-	var bytes := Jxl.encode_lossless(img)
+	var bytes := Jxl.encode_lossy(img)
 	var f := FileAccess.open("res://out.jxl", FileAccess.WRITE)
 	f.store_buffer(bytes)
 	var example := ExampleClass.new()

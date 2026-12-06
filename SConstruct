@@ -76,7 +76,7 @@ def build_libjxl(env):
 
     # Link order matters on Linux: dependents first, dependencies last.
     libs = []
-    for name in ["jxl_threads", "jxl_cms", "jxl", "hwy",
+    for name in ["jxl_threads", "jxl", "jxl_cms", "hwy",
                  "brotlidec", "brotlienc", "brotlicommon", "skcms"]:
         path = find(name)
         if path:
